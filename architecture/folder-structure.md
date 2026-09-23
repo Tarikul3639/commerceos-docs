@@ -227,6 +227,20 @@ frontend/
 
 ---
 
+# Shared vs Common
+
+| Aspect | `common/` | `shared/` |
+| ------ | --------- | --------- |
+| Purpose | Reusable NestJS framework components | Reusable project-wide resources |
+| Depends on NestJS | ✅ Yes | ❌ No |
+| Framework Specific | ✅ Yes | ❌ No |
+| Business Logic | ❌ No | ❌ No |
+| Used By | Multiple modules | Entire project |
+| Can be reused outside NestJS | ❌ No | ✅ Yes |
+| Contains | Decorators, Guards, Pipes, Filters, Interceptors, Middleware, Serializers, Transformers | Constants, Enums, Types, Interfaces, Helpers, Utils, Validators, Errors |
+| Examples | `roles.guard.ts`, `validation.pipe.ts`, `response.interceptor.ts`, `current-user.decorator.ts` | `user-role.enum.ts`, `pagination.type.ts`, `generate-sku.ts`, `slugify.ts` |
+| Rule | Contains reusable NestJS-specific infrastructure | Contains reusable framework-independent code |
+
 # Architecture Principles
 
 | Principle          | Description               |
