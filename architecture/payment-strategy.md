@@ -90,6 +90,16 @@ Only Stripe currently has a complete hosted-checkout adapter. MANUAL/COD is hand
 
 When another provider is built, add its client/config/protocol mapper and adapter together, then add signature/session/refund tests and explicitly mark it available only after its complete lifecycle is verified.
 
+## Gateway balance reporting
+
+Gateway account balances are a separate read capability from hosted checkout/payment processing. The application-owned balance port lives in `modules/payments/contracts/gateway-balance-provider.interface.ts`; Stripe's SDK call and minor-unit normalization live in `infrastructure/payment-gateways/stripe/stripe-balance.adapter.ts`. `PaymentModule` registers balance adapters independently through `GATEWAY_BALANCE_PROVIDERS`; do not add balance methods to `PaymentStrategy`.
+
+The Admin Balance overview is `/dashboard/payments/balances`; a provider detail page is `/dashboard/payments/balances/[gatewayId]`. The existing `/dashboard/payments` page remains the customer/order payment ledger. Balance endpoints require `SETTING_READ`.
+
+The API fetches live provider balances on demand and stores one snapshot per currency. A scheduled processor repeats synchronization every 15 minutes. Amounts are never aggregated across currencies. Disabled providers are reported as disabled, and configured providers without a balance adapter are reported as unsupported. A provider error is not represented as a zero balance.
+
+Snapshot storage is defined by `PaymentGatewayBalanceSnapshot` and migration `20261129140000_add_payment_gateway_balance_snapshots`. The migration is created but must be applied through the normal reviewed database migration process. Stripe is currently the only implemented balance adapter.
+
 ## Rules
 
 - Never place secrets in database settings, DTOs, browser responses, logs or source control.
