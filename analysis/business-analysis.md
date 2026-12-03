@@ -1,190 +1,76 @@
 # Business Analysis
 
-## Overview
+## Business model
 
-CommerceOS is a **single-business commerce management system**.
+CommerceOS is currently designed for **one business per deployment**. A business can run its own backend, Admin, storefront and database. It is not currently a shared-database multi-tenant SaaS platform.
 
-One deployment is used by one business. The same system can be sold to different businesses, but each business has its own deployment, database, and data.
+## Business stakeholders
 
----
+| Stakeholder | Primary needs |
+|---|---|
+| Store owner | Business visibility, configuration and operational control |
+| Administrator | Staff access, settings, catalog and daily operations |
+| Operations manager | Orders, stock, purchasing, suppliers and returns |
+| Customer | Product discovery, reliable checkout, order visibility and support |
+| Service providers | Well-defined API and webhook integration boundaries |
 
-# Business Workflow
+## Operating domains
 
-```text
-Business
-│
-├── Settings
-│
-├── Employees
-│
-├── Products
-│   └── Categories
-│
-├── Customers
-│
-├── Orders
-│
-├── Reports
-│
-└── Dashboard
-```
+1. **Merchandising:** categories, brands, products, media, options, variants and size guides.
+2. **Sales:** customer carts, checkout, orders, payments and returns.
+3. **Inventory:** variant stock, stock adjustments, reservations and availability.
+4. **Procurement:** suppliers, purchase records and purchase returns.
+5. **Growth:** product promotions, coupons, banners and announcements.
+6. **Customer engagement:** email, WhatsApp strategy, notifications and support content.
+7. **Governance:** staff accounts, permissions, activity logs and system settings.
+8. **Insight:** dashboard summaries and analytics.
 
----
+## Core workflows
 
-# Supported Business Types
+### Catalog to sale
 
-| Category    | Example                    |
-| ----------- | -------------------------- |
-| Grocery     | Fruits, Vegetables, Rice   |
-| Fashion     | Shirt, Pant, Saree         |
-| Electronics | Laptop, Mobile, TV         |
-| Pharmacy    | Medicine                   |
-| Bakery      | Cake, Bread                |
-| Restaurant  | Food & Beverage            |
-| Cosmetics   | Beauty Products            |
-| Stationery  | Books & Office Supplies    |
-| Hardware    | Construction Materials     |
-| Others      | Any Product-Based Business |
+~~~text
+Create product → Configure options/variants → Add media
+      → Publish product → Customer discovers product
+      → Add to cart → Checkout
+~~~
 
----
+### Online checkout
 
-# Business Flow
+~~~text
+Customer checkout → Server calculates totals
+      → Reserve stock/coupon → Create hosted payment session
+      → Verify provider webhook → Settle once
+      → Create order + order items + payment atomically
+~~~
 
-```text
-Settings
-      │
-      ▼
-Employee Management
-      │
-      ▼
-Category Management
-      │
-      ▼
-Product Management
-      │
-      ▼
-Customer Management
-      │
-      ▼
-Order Management
-      │
-      ▼
-Reports & Dashboard
-```
+A pending or abandoned online checkout is not a completed order. Failed/expired checkouts release reservations according to the checkout lifecycle.
 
----
+### Cash on Delivery
 
-# Business Modules
+COD follows a distinct path: checkout creates the order immediately with pending order/payment state. Fulfilment and payment status are advanced through authorized operations.
 
-| Module    | Purpose                                |
-| --------- | -------------------------------------- |
-| Settings  | Business information and configuration |
-| Employee  | Employee management                    |
-| Role      | User permissions                       |
-| User      | Authentication                         |
-| Category  | Product categorization                 |
-| Product   | Inventory and product management       |
-| Customer  | Customer information                   |
-| Order     | Sales management                       |
-| Dashboard | Business overview                      |
-| Report    | Business reports                       |
+### Refund and cancellation
 
----
+Refund initiation records a durable cancellation intent and reason. The order is cancelled and inventory restored only after every captured payment has a fully settled refund. Pending or failed refunds do not complete cancellation.
 
-# Business Rules
+### Inventory
 
-| Rule                                     | Status |
-| ---------------------------------------- | ------ |
-| One deployment serves one business       | ✅      |
-| One business can have multiple employees | ✅      |
-| One employee has one role                | ✅      |
-| One category has many products           | ✅      |
-| One customer can place many orders       | ✅      |
-| One order contains multiple products     | ✅      |
-| Stock decreases after a successful order | ✅      |
-| Order cannot exceed available stock      | ✅      |
+Stock changes are owned by the Stock workflow. Checkout holds inventory through reservations and consumes/releases those reservations as the checkout resolves. Product variant CRUD must not silently mutate stock.
 
----
+## Business rules and constraints
 
-# Sales Workflow
+- Product variants are the stock-tracking unit.
+- Order items preserve product/variant descriptors and price snapshots.
+- Checkout totals are calculated on the server; client totals are not authoritative.
+- Payment settlement must be verified, idempotent and tied to the correct checkout/customer.
+- Staff actions require backend permission checks and should be attributable in activity logs.
+- Purchase receiving is constrained because purchase items reference products rather than variants; do not model purchase receipt as a safe stock increase until that design is resolved.
 
-```text
-Create Customer
-        │
-        ▼
-Select Products
-        │
-        ▼
-Calculate Total
-        │
-        ▼
-Create Order
-        │
-        ▼
-Reduce Stock
-        │
-        ▼
-Update Dashboard
-        │
-        ▼
-Generate Reports
-```
+## Commercial positioning
 
----
+CommerceOS provides an integrated commerce operations toolkit for product-based businesses. It can be deployed for fashion, electronics, grocery and other catalog-driven stores, but business-specific workflows (tax rules, shipping, payment providers and inventory structure) must be configured and verified rather than assumed universal.
 
-# Inventory Flow
+## Future business capabilities
 
-```text
-Create Product
-      │
-      ▼
-Add Stock
-      │
-      ▼
-Sell Product
-      │
-      ▼
-Reduce Stock
-      │
-      ▼
-Monitor Inventory
-```
-
----
-
-# User Roles
-
-| Role     | Responsibility                          |
-| -------- | --------------------------------------- |
-| Owner    | Full business control                   |
-| Admin    | Manage users and business operations    |
-| Manager  | Manage daily operations                 |
-| Employee | Perform daily sales and inventory tasks |
-
----
-
-# Business Objectives
-
-| Objective           | Description                     |
-| ------------------- | ------------------------------- |
-| Product Management  | Manage all products efficiently |
-| Inventory Control   | Track available stock           |
-| Sales Management    | Process customer orders         |
-| Customer Management | Maintain customer records       |
-| Employee Management | Manage staff and access         |
-| Reporting           | Monitor business performance    |
-
----
-
-# Future Scope
-
-| Feature           | Status |
-| ----------------- | ------ |
-| Barcode Support   | Future |
-| Multi-Branch      | Future |
-| Multi-Warehouse   | Future |
-| Online Store      | Future |
-| Payment Gateway   | Future |
-| POS Support       | Future |
-| Mobile App        | Future |
-| Multi-Tenant SaaS | Future |
+Multi-branch and multi-warehouse stock, POS, advanced tax/fiscal workflows, marketplace integrations and shared multi-tenant SaaS are potential future directions, not current delivered commitments.

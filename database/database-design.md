@@ -2,237 +2,90 @@
 
 ## Overview
 
-CommerceOS uses **PostgreSQL** with **Prisma ORM**.
+CommerceOS uses PostgreSQL with Prisma 7. The Prisma schema is split into model files under backend/prisma/models; backend/prisma/schema.prisma configures the PostgreSQL datasource and generated client.
 
-The database is designed for a **production-ready, single-business deployment** with scalability for future expansion.
+The database is the durable source of truth for commerce state. Money, stock, reservations, order snapshots and payment settlement are managed by backend use cases and transactions.
 
----
+## Design conventions
 
-# Database Information
+| Concern | Convention |
+|---|---|
+| Primary keys | UUID strings |
+| Model names | PascalCase |
+| Application fields | camelCase |
+| Database tables | Explicit snake_case mappings where defined |
+| Money | Prisma Decimal; avoid floating-point arithmetic |
+| Timestamps | createdAt / updatedAt where applicable |
+| Schema evolution | Reviewed Prisma migrations |
+| Soft deletion | deletedAt on selected entities |
+| Referential integrity | Prisma relations and explicit delete policies |
 
-| Item              | Value          |
-| ----------------- | -------------- |
-| Database          | PostgreSQL     |
-| ORM               | Prisma ORM     |
-| Primary Key       | UUID           |
-| Naming Convention | camelCase      |
-| Model Naming      | PascalCase     |
-| Migration         | Prisma Migrate |
+## Domain model groups
 
----
+| Domain | Principal models |
+|---|---|
+| Identity/access | User, RolePermission, UserRefreshToken, UserPasswordResetToken, UserEmailVerificationToken |
+| Customers | Customer and customer-owned session/token records |
+| Catalog | Category, Brand, Product, ProductImage, ProductOption, ProductVariant, SizeGuide |
+| Shopping | Cart, CartItem, Wishlist, WishlistItem |
+| Checkout | Checkout, WebhookEvent, StockReservation, StockReservationItem |
+| Orders/returns | Order, OrderItem, OrderReturn, OrderReturnItem |
+| Payments | Payment, PaymentGateway, PaymentGatewayBalanceSnapshot |
+| Discounts | Discount, DiscountCustomer, DiscountUsage, ProductDiscount |
+| Procurement | Supplier, Purchase, PurchaseItem, PurchaseReturn, PurchaseReturnItem |
+| Operations/content | Banner, Announcement/settings, ActivityLog, Message, Notification, Document |
 
-# Database Architecture
+The exact model and field inventory is defined by the current Prisma schema, not this summary.
 
-```text
-Database
-│
-├── BusinessSettings
-├── Role
-├── User
-├── Employee
-├── Category
-├── Product
-├── ProductImage
-├── Customer
-├── Order
-├── OrderItem
-├── Payment
-├── Supplier
-├── Purchase
-├── PurchaseItem
-├── StockMovement
-├── Expense
-├── AuditLog
-├── Notification
-└── Reports (Generated)
-```
+## Important relationships
 
----
+- A staff User has role-based permission grants and may create or update operational records.
+- A Customer owns carts, wishlists, checkouts and orders.
+- A Category contains Products; a Product owns media, options and variants.
+- An Order contains OrderItems, Payments, returns and generated Documents.
+- A Checkout belongs to a Customer and reserves inventory; successful settlement may create one Order.
+- A Payment belongs to an Order; refund Payment records can reference an original Payment.
+- A Discount can be reserved against a Checkout and consumed by an Order.
+- A Supplier has Purchases; a Purchase has PurchaseItems and PurchaseReturns.
+- A StockReservation owns reservation items that refer to product variants.
 
-# Core Models
+## Transactional invariants
 
-| Model            | Purpose                |
-| ---------------- | ---------------------- |
-| BusinessSettings | Business configuration |
-| Role             | User roles             |
-| User             | Authentication         |
-| Employee         | Employee information   |
-| Category         | Product categories     |
-| Product          | Product management     |
-| ProductImage     | Product images         |
-| Customer         | Customer management    |
-| Order            | Sales orders           |
-| OrderItem        | Ordered products       |
-| Payment          | Payment tracking       |
-| Supplier         | Supplier management    |
-| Purchase         | Purchase records       |
-| PurchaseItem     | Purchased products     |
-| StockMovement    | Inventory history      |
-| Expense          | Business expenses      |
-| AuditLog         | Activity tracking      |
-| Notification     | System notifications   |
-| Reports          | Generated reports      |
+### Orders and checkout
+- Online checkout does not create a final order before verified settlement.
+- Successful verified payment settlement creates the order, order items and paid payment in one transaction.
+- Checkout and webhook processing must be idempotent.
+- COD uses its dedicated immediate order path.
 
----
+### Inventory
+- ProductVariant is the stock-tracking unit.
+- Stock adjustments are performed through the Stock module, not product/variant CRUD.
+- Reservations hold stock during checkout and are consumed or released by checkout lifecycle services.
+- A reservation must not decrement stock twice.
+- Order cancellation restores stock once and only after the refund workflow allows cancellation.
 
-# Model Relationships
+### Payments
+- Use Decimal values and currency-aware comparisons.
+- A refund is a separate Payment record linked to its original payment.
+- Pending/failed refunds do not complete refund-and-cancel.
+- Provider credentials are not stored in PaymentGateway settings JSON.
 
-| Parent   | Child         | Relationship           |
-| -------- | ------------- | ---------------------- |
-| Role     | User          | One → Many             |
-| User     | Employee      | One → One *(Optional)* |
-| Category | Product       | One → Many             |
-| Product  | ProductImage  | One → Many             |
-| Customer | Order         | One → Many             |
-| Order    | OrderItem     | One → Many             |
-| Product  | OrderItem     | One → Many             |
-| Order    | Payment       | One → Many             |
-| Supplier | Purchase      | One → Many             |
-| Purchase | PurchaseItem  | One → Many             |
-| Product  | PurchaseItem  | One → Many             |
-| Product  | StockMovement | One → Many             |
-| User     | AuditLog      | One → Many             |
+### Procurement constraint
 
----
+PurchaseItem currently references Product rather than ProductVariant. Purchase receiving is therefore blocked from safely increasing variant-level stock. This is a known model/workflow gap, not an implemented stock receipt path.
 
-# Common Fields
+## Migrations and seed data
 
-| Field     | Type     |
-| --------- | -------- |
-| id        | UUID     |
-| createdAt | DateTime |
-| updatedAt | DateTime |
+- Migrations live in backend/prisma/migrations.
+- Seed scripts live in backend/prisma/seed.
+- Permission grants and baseline system records are operational dependencies.
+- A migration file existing in the repository does not mean it has been applied to a database.
+- Never apply, reset or modify a database without required approval and a verified backup/target.
 
----
+## Indexes and constraints
 
-# Index Strategy
+The schema defines unique constraints for identifiers such as staff email, product SKU, barcode, order number, checkout session and provider event identity. Query indexes are added for common ownership, status, relation and time filters. Consult each model file for the authoritative constraint set.
 
-| Field      | Index       |
-| ---------- | ----------- |
-| id         | Primary Key |
-| email      | Unique      |
-| sku        | Unique      |
-| barcode    | Unique      |
-| roleId     | Index       |
-| categoryId | Index       |
-| customerId | Index       |
-| supplierId | Index       |
-| productId  | Index       |
-| orderId    | Index       |
-| purchaseId | Index       |
-| createdAt  | Index       |
+## Data protection
 
----
-
-# Constraints
-
-| Rule            | Description                  |
-| --------------- | ---------------------------- |
-| UUID            | Every table uses UUID        |
-| Foreign Keys    | Prisma Relations             |
-| Email           | Must be unique               |
-| SKU             | Must be unique               |
-| Barcode         | Must be unique *(Optional)*  |
-| Password        | Store as Hash                |
-| Duplicate Data  | Avoid duplication            |
-| Nullable Fields | Keep minimum nullable fields |
-
----
-
-# Transactions
-
-```text
-Purchase
-      │
-      ▼
-Create Purchase
-      │
-      ▼
-Create Purchase Items
-      │
-      ▼
-Increase Product Stock
-      │
-      ▼
-Create Stock Movement
-      │
-      ▼
-Commit Transaction
-```
-
-```text
-Create Order
-      │
-      ▼
-Create Order Items
-      │
-      ▼
-Create Payment
-      │
-      ▼
-Decrease Product Stock
-      │
-      ▼
-Create Stock Movement
-      │
-      ▼
-Commit Transaction
-```
-
----
-
-# Database Rules
-
-| Rule               | Status |
-| ------------------ | ------ |
-| UUID Primary Key   | ✅      |
-| Prisma Relations   | ✅      |
-| Transactions       | ✅      |
-| Foreign Keys       | ✅      |
-| Soft Delete        | ❌      |
-| Repository Pattern | ❌      |
-| Prisma Service     | ✅      |
-
----
-
-# Development Priority
-
-| Phase   | Models                                 |
-| ------- | -------------------------------------- |
-| Phase 1 | BusinessSettings, Role, User, Employee |
-| Phase 2 | Category, Product, ProductImage        |
-| Phase 3 | Customer, Order, OrderItem, Payment    |
-| Phase 4 | Supplier, Purchase, PurchaseItem       |
-| Phase 5 | StockMovement, Expense                 |
-| Phase 6 | AuditLog, Notification, Reports        |
-
----
-
-# Future Expansion
-
-| Feature            | Status |
-| ------------------ | ------ |
-| Multi-Branch       | Future |
-| Multi-Warehouse    | Future |
-| Barcode Scanner    | Future |
-| POS System         | Future |
-| Online Store       | Future |
-| Payment Gateway    | Future |
-| Mobile Application | Future |
-| Multi-Tenant SaaS  | Future |
-
----
-
-# Design Principles
-
-| Principle        | Description                    |
-| ---------------- | ------------------------------ |
-| Simplicity       | Keep models focused            |
-| Normalization    | Avoid duplicate data           |
-| Data Integrity   | Maintain proper relationships  |
-| Scalability      | Support future growth          |
-| Maintainability  | Keep models independent        |
-| Performance      | Optimize with indexes          |
-| Security         | Protect sensitive data         |
-| Consistency      | Follow common conventions      |
-| Production Ready | Design for real-world business |
+Passwords and token values must never be stored or logged in plaintext. Customer data, payment references and generated documents are sensitive. Document downloads require ownership checks. Provider secrets belong in environment variables or a secret manager, not database JSON or frontend bundles.

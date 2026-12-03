@@ -1,73 +1,61 @@
 # Technology Stack
 
-## Frontend
+Versions below are based on application package manifests and current source configuration. Admin and Storefront are independently versioned; check each manifest and lockfile when upgrading.
 
-| Category         | Technology           |
-| ---------------- | -------------------- |
-| Framework        | Next.js (App Router) |
-| Language         | TypeScript           |
-| Styling          | Tailwind CSS         |
-| UI Components    | shadcn/ui            |
-| State Management | Redux Toolkit        |
-| Server State     | RTK Query            |
-| Form Management  | React Hook Form      |
-| Validation       | Zod                  |
-| Data Table       | TanStack Table       |
-| Charts           | Recharts             |
+## Applications
 
----
+| Layer | Technology | Usage |
+|---|---|---|
+| Backend framework | NestJS 11 | Modular REST API |
+| Backend language | TypeScript | Application and infrastructure code |
+| ORM | Prisma 7 | Schema, migrations and typed database access |
+| Database | PostgreSQL 18 (Compose image) | Primary relational data store |
+| Admin | Next.js 16 / React 19 | Staff dashboard |
+| Admin state/API | Redux Toolkit / RTK Query | API cache and UI state |
+| Storefront | Next.js 16 / React 19 | Customer storefront |
+| Storefront server state | TanStack Query | API data fetching and caching |
+| Storefront client state | Zustand | Local interaction state |
+| UI | Tailwind CSS 4, shadcn/ui | Styling and UI primitives |
+| Forms | React Hook Form, Zod, class-validator | Form and backend validation |
+| Tables/charts | TanStack Table, Recharts | Admin data presentation |
 
-## Backend
+## Backend infrastructure and integrations
 
-| Category       | Technology                          |
-| -------------- | ----------------------------------- |
-| Framework      | NestJS                              |
-| Language       | TypeScript                          |
-| ORM            | Prisma ORM                          |
-| Database       | PostgreSQL (Neon)                   |
-| Authentication | JWT + Refresh Token                 |
-| Authorization  | RBAC                                |
-| Validation     | class-validator + class-transformer |
-| File Upload    | Cloudinary                          |
+| Technology | Responsibility |
+|---|---|
+| PostgreSQL adapter for Prisma | Database connectivity |
+| Redis 7 / ioredis | Shared counters and queue infrastructure |
+| BullMQ / Nest BullMQ | Background message processing |
+| Passport / JWT / bcrypt | Authentication and password hashing |
+| Cloudinary SDK | Media storage and delivery |
+| Stripe SDK | Implemented hosted-checkout/refund/balance adapter |
+| Nodemailer / Nest Mailer | Email transport |
+| Handlebars | Email and PDF HTML templates |
+| Puppeteer | PDF rendering through Chromium |
+| Joi | Environment configuration validation |
+| Swagger / OpenAPI | API documentation when enabled |
 
----
+## Runtime and delivery
 
-## Infrastructure
+- **Local orchestration:** Docker Compose for PostgreSQL, Redis, backend, Admin and Storefront.
+- **Frontend hosting:** current public Admin and Storefront deployments are linked in the documentation index.
+- **Backend hosting:** environment-specific; do not assume a provider or URL from local Compose.
+- **Media:** Cloudinary.
+- **Database tooling:** Prisma CLI and Prisma Studio; external PostgreSQL GUI tools may also be used.
 
-| Category              | Technology                 |
-| --------------------- | -------------------------- |
-| Version Control       | Git & GitHub               |
-| Package Manager       | npm                        |
-| API                   | REST API                   |
-| Architecture          | Feature-Based Architecture |
-| Deployment (Frontend) | Vercel                     |
-| Deployment (Backend)  | Railway / Render           |
-| Database Hosting      | Neon                       |
-| Image Storage         | Cloudinary                 |
+## Package management
 
----
+The root workspace coordinates submodules and does not define one root application package manifest. Admin, backend and Storefront each contain their own package.json and lockfile. Follow the scripts and package manager used by the affected application.
 
-## Development Tools
+## Not confirmed as delivered integrations
 
-| Category      | Technology      |
-| ------------- | --------------- |
-| Code Editor   | VS Code         |
-| API Testing   | Bruno / Postman |
-| Database Tool | Prisma Studio   |
-| Design        | Figma           |
-| Documentation | Markdown        |
+Do not list these as operational solely because a name or enum exists: bKash hosted checkout, Nagad hosted checkout, Rocket hosted checkout, SSLCommerz checkout, Elasticsearch, Sentry, OpenTelemetry or GitHub Actions CI/CD. Treat them as future work unless a concrete adapter/configuration and verified workflow are added.
 
----
+## Architecture choices
 
-## Future Integrations
-
-| Technology          | Purpose          |
-| ------------------- | ---------------- |
-| Redis               | Caching          |
-| BullMQ              | Background Jobs  |
-| Docker              | Containerization |
-| GitHub Actions      | CI/CD            |
-| Sentry              | Error Monitoring |
-| OpenTelemetry       | Observability    |
-| Elasticsearch       | Advanced Search  |
-| Stripe / SSLCommerz | Online Payments  |
+- Feature-first NestJS modules with application services and infrastructure adapters.
+- Separate Admin and Storefront applications.
+- Backend owns business rules and persistent state.
+- Provider-neutral payment contracts isolate gateway SDKs.
+- Server rendering is retained for SEO-sensitive storefront pages.
+- Redis is shared infrastructure, but BullMQ and AI throttling may use separate Redis connections for different lifecycle requirements.

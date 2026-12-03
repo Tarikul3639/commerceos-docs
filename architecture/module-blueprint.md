@@ -1,193 +1,57 @@
 # Module Blueprint
 
-## Overview
+CommerceOS uses feature-oriented modules, but folder layouts are intentionally adapted to each domain. This document describes preferred responsibilities rather than imposing empty folders or mandatory barrel files.
 
-Every feature in CommerceOS follows the same structure.
+## Backend module
 
-This keeps the project consistent, scalable, and easy to maintain.
+Typical structure:
 
----
+~~~text
+feature/
+├── controllers/              # HTTP and webhook inbound adapters
+├── dto/                      # Request and response contracts
+├── services/                 # Use cases and application orchestration
+├── interfaces/               # Feature-owned contracts when needed
+├── processors/               # Scheduled/queue processing when needed
+└── feature.module.ts         # Nest dependency composition
+~~~
 
-# Backend Module Blueprint
+Not every module needs every directory. Keep DTOs, services and supporting types cohesive. Do not move provider SDK code into business modules.
 
-```text
-module-name/
-│
-├── controllers/
-│
-├── services/
-│
-├── dto/
-│   ├── requests/
-│   └── responses/
-│
-├── constants/
-│
-├── types/
-│
-├── module-name.module.ts
-│
-└── index.ts
-```
+## Frontend feature
 
----
+Typical structure:
 
-## Backend Responsibilities
+~~~text
+features/feature/
+├── api/                      # Endpoint definitions and data hooks
+├── components/               # Feature UI
+├── schemas/                  # Zod schemas where forms need them
+├── types/                    # Feature-specific contracts
+├── constants/                # Reused feature metadata
+├── hooks/                    # Feature-specific orchestration
+└── utils/                    # Pure feature helpers
+~~~
 
-| Folder/File             | Responsibility                         |
-| ----------------------- | -------------------------------------- |
-| `controllers/`          | Handle HTTP requests and responses     |
-| `services/`             | Business logic and database operations |
-| `dto/requests/`         | Request validation DTOs                |
-| `dto/responses/`        | Response DTOs                          |
-| `constants/`            | Module-specific constants              |
-| `types/`                | Module-specific interfaces and types   |
-| `module-name.module.ts` | NestJS module configuration            |
-| `index.ts`              | Barrel exports                         |
+The existing feature may use only a subset. Avoid one giant page component and avoid splitting tiny one-use elements into needless files.
 
----
+## Responsibility boundaries
 
-## Backend Rules
+| Layer | Responsibility |
+|---|---|
+| Controller | Parse/validate transport input and delegate |
+| DTO | Validate and describe transport contracts |
+| Application service | Coordinate business use cases |
+| Infrastructure adapter | Implement database/provider/queue/storage details |
+| Frontend API layer | Call backend and manage server-state cache |
+| Feature component | Present UI and coordinate interaction |
+| Shared component | Reusable presentation without feature-specific business rules |
 
-| Rule                    | Standard       |
-| ----------------------- | -------------- |
-| Controller              | Thin           |
-| Service                 | Business Logic |
-| Database Access         | Prisma         |
-| Repository Pattern      | ❌ Not Used     |
-| Validation              | DTO            |
-| Shared Code             | `shared/`      |
-| Reusable Infrastructure | `common/`      |
+## Architecture rules
 
----
-
-# Frontend Module Blueprint
-
-```text
-module-name/
-│
-├── components/
-│
-├── hooks/
-│
-├── schemas/
-│
-├── constants/
-│
-├── types/
-│
-├── utils/
-│
-├── index.ts
-│
-└── README.md
-```
-
----
-
-## Frontend Responsibilities
-
-| Folder        | Responsibility                     |
-| ------------- | ---------------------------------- |
-| `components/` | Feature UI components              |
-| `hooks/`      | Feature-specific hooks             |
-| `schemas/`    | Zod validation schemas             |
-| `constants/`  | Feature constants                  |
-| `types/`      | Feature interfaces and types       |
-| `utils/`      | Feature helper functions           |
-| `index.ts`    | Barrel exports                     |
-| `README.md`   | Feature documentation *(Optional)* |
-
----
-
-## Frontend Rules
-
-| Rule           | Standard                |
-| -------------- | ----------------------- |
-| Business Logic | Feature                 |
-| UI             | Components              |
-| Validation     | Zod                     |
-| API            | RTK Query (`store/api`) |
-| Client State   | Redux Slice             |
-| Server State   | RTK Query               |
-| Shared Code    | `shared/`               |
-
----
-
-# Example Backend Module
-
-```text
-product/
-│
-├── controllers/
-│   └── product.controller.ts
-│
-├── services/
-│   └── product.service.ts
-│
-├── dto/
-│   ├── requests/
-│   │   ├── create-product.dto.ts
-│   │   └── update-product.dto.ts
-│   │
-│   └── responses/
-│       └── product-response.dto.ts
-│
-├── constants/
-│   └── product.constants.ts
-│
-├── types/
-│   └── product.types.ts
-│
-├── product.module.ts
-│
-└── index.ts
-```
-
----
-
-# Example Frontend Module
-
-```text
-product/
-│
-├── components/
-│   ├── product-card.tsx
-│   ├── product-form.tsx
-│   ├── product-table.tsx
-│   └── delete-product-dialog.tsx
-│
-├── hooks/
-│   └── use-product.ts
-│
-├── schemas/
-│   ├── create-product.schema.ts
-│   └── update-product.schema.ts
-│
-├── constants/
-│   └── product.constants.ts
-│
-├── types/
-│   └── product.types.ts
-│
-├── utils/
-│   └── product.utils.ts
-│
-├── index.ts
-│
-└── README.md
-```
-
----
-
-# Module Principles
-
-| Principle       | Description                             |
-| --------------- | --------------------------------------- |
-| One Module      | One Business Feature                    |
-| High Cohesion   | Related code stays together             |
-| Low Coupling    | Modules remain independent              |
-| Reusability     | Shared code goes to `shared/`           |
-| Consistency     | Every module follows the same structure |
-| Scalability     | Easy to add new features                |
-| Maintainability | Predictable project structure           |
+- Controllers and webhook handlers stay thin.
+- Business invariants belong in application services and transactions.
+- Provider SDKs implement application-owned contracts in infrastructure.
+- Backend authorization is enforced by guards and permission checks.
+- Frontend permission gating is a UX aid, never the security boundary.
+- Add tests around business rules, concurrency, authorization and retry/idempotency behavior.

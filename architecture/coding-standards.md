@@ -1,169 +1,79 @@
 # Coding Standards
 
-## Overview
+These standards describe conventions used by the current CommerceOS repositories. Follow nearby code where a feature has an established pattern; do not introduce competing abstractions without a reason.
 
-These standards ensure consistency, readability, and maintainability across the CommerceOS codebase.
+## Naming
 
----
+| Item | Convention | Example |
+|---|---|---|
+| Folder / file | kebab-case | product-management / product-card.tsx |
+| React component / class | PascalCase | ProductCard / CreateProductDto |
+| Interface / type | PascalCase | Product / ApiResponse |
+| Variable / function | camelCase | productName / createProduct |
+| Constant | UPPER_SNAKE_CASE | MAX_FILE_SIZE |
+| Enum | PascalCase; values UPPER_SNAKE_CASE | UserRole.SUPER_ADMIN |
 
-# Naming Convention
+## TypeScript and validation
 
-| Item            | Convention         | Example              |
-| --------------- | ------------------ | -------------------- |
-| Folder          | `kebab-case`       | `product-management` |
-| File            | `kebab-case`       | `product-card.tsx`   |
-| React Component | `PascalCase`       | `ProductCard`        |
-| Class           | `PascalCase`       | `CreateProductDto`   |
-| Interface       | `PascalCase`       | `Product`            |
-| Type            | `PascalCase`       | `ApiResponse`        |
-| Enum            | `PascalCase`       | `UserRole`           |
-| Enum Value      | `UPPER_SNAKE_CASE` | `SUPER_ADMIN`        |
-| Variable        | `camelCase`        | `productName`        |
-| Function        | `camelCase`        | `createProduct()`    |
-| Constant        | `UPPER_SNAKE_CASE` | `MAX_FILE_SIZE`      |
+- Use strict types; avoid unbounded any.
+- Use classes for NestJS DTOs and interfaces/types for application contracts as appropriate.
+- Backend request validation uses class-validator/class-transformer and the global strict ValidationPipe.
+- Frontend forms use React Hook Form and Zod where appropriate.
+- Use generated Prisma types from the configured generated-client path.
+- Use Decimal for money; do not use floating-point arithmetic for financial totals.
 
----
+## Backend conventions
 
-# TypeScript Standards
+- NestJS feature modules own cohesive business domains.
+- Controllers are inbound HTTP/webhook adapters: validate transport concerns and delegate.
+- Application services coordinate business rules and transactions.
+- Provider SDKs, mail transports, storage and queue implementations belong in infrastructure adapters.
+- Keep provider-neutral contracts application-owned.
+- Use explicit staff/customer authentication and permission/ownership checks.
+- Make payment webhook, stock reservation and retryable state transitions idempotent.
+- Do not introduce empty provider placeholders that look like working integrations.
 
-| Item            | Standard                                  |
-| --------------- | ----------------------------------------- |
-| DTO             | Class                                     |
-| Object Contract | Interface                                 |
-| Union Type      | Type                                      |
-| Utility Type    | Type                                      |
-| Prisma Models   | Prisma Generated Types                    |
-| Validation      | Zod (Frontend), class-validator (Backend) |
+## Frontend conventions
 
----
+- Use Next.js App Router and keep route entry points thin.
+- Keep feature-specific API, components, schemas, types and helpers inside the feature folder.
+- Shared components belong in shared UI/component areas only when genuinely reusable.
+- Admin uses Redux Toolkit and RTK Query for its API/cache and UI state patterns.
+- Storefront uses TanStack Query for server state and Zustand for client interaction state.
+- Preserve server rendering for SEO-sensitive storefront content.
+- Use established shadcn/ui primitives, design tokens and responsive patterns.
+- Split large screens into cohesive sections; avoid both giant components and needless one-use fragments.
 
-# Backend Standards
+## File organization
 
-| Item               | Standard            |
-| ------------------ | ------------------- |
-| Framework          | NestJS              |
-| Database Access    | Prisma Service      |
-| Repository Pattern | ❌ Not Used          |
-| Controller         | HTTP Only           |
-| Service            | Business Logic      |
-| DTO                | Validation          |
-| Authentication     | JWT + Refresh Token |
-| Authorization      | RBAC                |
+Backend feature modules commonly use controllers, DTOs, services, processors and module composition. Frontend features commonly use api, components, schemas, types, constants, hooks and utils. Not every feature needs every folder.
 
----
+## Imports and formatting
 
-# Frontend Standards
+Follow the import ordering, aliases, formatting and lint rules already configured in the relevant submodule. Do not apply one app's lint or formatting assumptions to another app without checking its configuration.
 
-| Item          | Standard             |
-| ------------- | -------------------- |
-| Framework     | Next.js (App Router) |
-| Styling       | Tailwind CSS         |
-| UI Components | shadcn/ui            |
-| Forms         | React Hook Form      |
-| Validation    | Zod                  |
-| Server State  | RTK Query            |
-| Client State  | Redux Toolkit        |
+## Git workflow
 
----
+Recommended branch names:
+- feature/product-management
+- fix/customer-session
+- refactor/payment-adapter
+- docs/architecture-guide
+- chore/dependency-updates
 
-# Import Order
+Use descriptive commit messages such as:
+- feat: add product variant filters
+- fix: prevent duplicate checkout settlement
+- refactor: isolate Stripe adapter
+- docs: update checkout architecture
+- test: cover refund settlement
+- chore: update dependencies
 
-```text
-1. Node Modules
+## Security and quality
 
-2. Internal Absolute Imports (@/)
-
-3. Relative Imports
-
-4. Styles
-
-5. Assets
-```
-
----
-
-# Folder Rules
-
-| Rule            | Standard                                      |
-| --------------- | --------------------------------------------- |
-| One Module      | One Business Feature                          |
-| One Component   | One Responsibility                            |
-| Shared Code     | `shared/`                                     |
-| Reusable UI     | `components/`                                 |
-| Business Logic  | `services/` (Backend), `features/` (Frontend) |
-| Configuration   | `config/`                                     |
-| Database Schema | `prisma/`                                     |
-
----
-
-# File Naming
-
-| File       | Example                    |
-| ---------- | -------------------------- |
-| Controller | `product.controller.ts`    |
-| Service    | `product.service.ts`       |
-| DTO        | `create-product.dto.ts`    |
-| Type       | `product.types.ts`         |
-| Constant   | `product.constants.ts`     |
-| Schema     | `create-product.schema.ts` |
-| Hook       | `use-product.ts`           |
-| Component  | `product-card.tsx`         |
-
----
-
-# Git Branch Naming
-
-| Type     | Example                     |
-| -------- | --------------------------- |
-| Feature  | `feature/product`           |
-| Fix      | `fix/login`                 |
-| Refactor | `refactor/auth`             |
-| Docs     | `docs/folder-structure`     |
-| Chore    | `chore/update-dependencies` |
-
----
-
-# Commit Convention
-
-| Type     | Example                           |
-| -------- | --------------------------------- |
-| feat     | `feat: add product module`        |
-| fix      | `fix: resolve login issue`        |
-| refactor | `refactor: simplify auth service` |
-| docs     | `docs: update architecture`       |
-| style    | `style: format product page`      |
-| test     | `test: add auth tests`            |
-| chore    | `chore: update dependencies`      |
-
----
-
-# General Rules
-
-| Rule                                           | Standard |
-| ---------------------------------------------- | -------- |
-| Keep functions small                           | ✅        |
-| Avoid duplicate code                           | ✅        |
-| Use meaningful names                           | ✅        |
-| Keep controllers thin                          | ✅        |
-| Keep pages thin                                | ✅        |
-| Prefer reusable components                     | ✅        |
-| Keep modules independent                       | ✅        |
-| Never commit secrets                           | ✅        |
-| Update documentation when architecture changes | ✅        |
-
----
-
-# CommerceOS Principles
-
-| Principle          | Description                                 |
-| ------------------ | ------------------------------------------- |
-| Simplicity         | Avoid unnecessary complexity                |
-| Consistency        | Follow one standard everywhere              |
-| Readability        | Code should explain itself                  |
-| Reusability        | Reuse before rewriting                      |
-| Maintainability    | Easy to modify and extend                   |
-| Scalability        | Design for future growth                    |
-| Performance        | Optimize only when necessary                |
-| Security           | Never expose sensitive information          |
-| Clean Architecture | Separate responsibilities clearly           |
-| Production Ready   | Write code that can be deployed confidently |
+- Preserve unrelated working-tree changes.
+- Never commit secrets or real environment values.
+- Do not run destructive database operations or apply migrations without approval.
+- Add/update tests for behavior changes.
+- Run relevant lint, typecheck, build and tests; report exactly what was run.
+- Update product, API, architecture and database docs when behavior or contracts change.

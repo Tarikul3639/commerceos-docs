@@ -1,174 +1,51 @@
-# Entity Relationship Diagram (ERD)
+# CommerceOS — Entity Relationship Overview
 
-## Overview
+The diagram below is a domain-level view of the current Prisma schema. It omits secondary relations, audit metadata and token tables; the model files remain authoritative.
 
-This document describes the relationships between the core database models used in CommerceOS.
+## Core commerce relationships
 
----
+~~~mermaid
+erDiagram
+  USER ||--o{ ROLE_PERMISSION : receives
+  CUSTOMER ||--o{ CART : owns
+  CUSTOMER ||--o{ WISHLIST : owns
+  CUSTOMER ||--o{ CHECKOUT : starts
+  CUSTOMER ||--o{ ORDER : places
+  CATEGORY ||--o{ PRODUCT : groups
+  BRAND o|--o{ PRODUCT : labels
+  PRODUCT ||--o{ PRODUCT_IMAGE : has
+  PRODUCT ||--o{ PRODUCT_OPTION : defines
+  PRODUCT ||--o{ PRODUCT_VARIANT : offers
+  PRODUCT_VARIANT ||--o{ STOCK_RESERVATION_ITEM : reserved
+  STOCK_RESERVATION ||--|{ STOCK_RESERVATION_ITEM : contains
+  CHECKOUT ||--|| STOCK_RESERVATION : holds
+  CHECKOUT o|--o| ORDER : converts_to
+  ORDER ||--|{ ORDER_ITEM : contains
+  ORDER ||--o{ PAYMENT : records
+  PAYMENT o|--o{ PAYMENT : refunded_by
+  ORDER ||--o{ ORDER_RETURN : may_have
+  ORDER_RETURN ||--|{ ORDER_RETURN_ITEM : includes
+  SUPPLIER ||--o{ PURCHASE : supplies
+  PURCHASE ||--|{ PURCHASE_ITEM : contains
+  PURCHASE ||--o{ PURCHASE_RETURN : may_have
+  DISCOUNT ||--o{ DISCOUNT_USAGE : tracks
+  CUSTOMER ||--o{ DISCOUNT_USAGE : uses
+  CHECKOUT o|--o| DISCOUNT_USAGE : reserves
+  ORDER o|--o| DISCOUNT_USAGE : consumes
+~~~
 
-# Entity Relationship Diagram
+## Relationship notes
 
-```text
-                        ┌────────────────────┐
-                        │ BusinessSettings   │
-                        └────────────────────┘
+- Staff identity is stored in User; Customer is a separate identity domain.
+- ProductVariant is the stock-tracking entity. Product-level purchase items are not mapped to variants, blocking safe purchase receiving.
+- Checkout and Order have an optional one-to-one conversion relation. Abandoned/expired online checkouts remain checkout records rather than orders.
+- Payment refund rows link back to the original captured Payment.
+- DiscountUsage reserves a coupon for a checkout and is later associated with the resulting order.
+- Order and return records preserve operational history and references to staff actors.
 
+## Schema source
 
-                        ┌──────────────┐
-                        │     Role     │
-                        └──────┬───────┘
-                               │
-                          One → Many
-                               │
-                               ▼
-                        ┌──────────────┐
-                        │     User     │
-                        └──────┬───────┘
-                               │
-                     One → One (Optional)
-                               │
-                               ▼
-                        ┌──────────────┐
-                        │   Employee   │
-                        └──────────────┘
+- backend/prisma/schema.prisma
+- backend/prisma/models/*.prisma
 
-
-                        ┌──────────────┐
-                        │   Category   │
-                        └──────┬───────┘
-                               │
-                          One → Many
-                               │
-                               ▼
-                        ┌──────────────┐
-                        │   Product    │
-                        └──┬─────┬─────┘
-                           │     │
-          One → Many       │     │ One → Many
-                           │     ▼
-                           │ ProductImage
-                           │
-                           ▼
-                     StockMovement
-
-
-Supplier
-    │
-    │ One → Many
-    ▼
-Purchase
-    │
-    │ One → Many
-    ▼
-PurchaseItem
-    ▲
-    │
-    │ One → Many
-    │
- Product
-
-
-Customer
-    │
-    │ One → Many
-    ▼
- Order
- ┌──┴───────────┐
- │              │
- ▼              ▼
-Payment     OrderItem
-                ▲
-                │
-                │ One → Many
-                │
-             Product
-```
-
----
-
-# Relationship Summary
-
-| Parent   | Child         | Relationship           |
-| -------- | ------------- | ---------------------- |
-| Role     | User          | One → Many             |
-| User     | Employee      | One → One *(Optional)* |
-| Category | Product       | One → Many             |
-| Product  | ProductImage  | One → Many             |
-| Product  | StockMovement | One → Many             |
-| Supplier | Purchase      | One → Many             |
-| Purchase | PurchaseItem  | One → Many             |
-| Product  | PurchaseItem  | One → Many             |
-| Customer | Order         | One → Many             |
-| Order    | OrderItem     | One → Many             |
-| Product  | OrderItem     | One → Many             |
-| Order    | Payment       | One → Many             |
-
----
-
-# Entity Summary
-
-| Entity           | Description            |
-| ---------------- | ---------------------- |
-| BusinessSettings | Business configuration |
-| Role             | User roles             |
-| User             | Authentication         |
-| Employee         | Employee information   |
-| Category         | Product categories     |
-| Product          | Product information    |
-| ProductImage     | Product images         |
-| Customer         | Customer information   |
-| Order            | Sales orders           |
-| OrderItem        | Ordered products       |
-| Payment          | Payment records        |
-| Supplier         | Supplier information   |
-| Purchase         | Product purchases      |
-| PurchaseItem     | Purchased products     |
-| StockMovement    | Inventory history      |
-| Expense          | Business expenses      |
-| AuditLog         | Activity logs          |
-| Notification     | System notifications   |
-
----
-
-# Cardinality
-
-| Relationship            | Cardinality        |
-| ----------------------- | ------------------ |
-| Role → User             | 1 : N              |
-| User → Employee         | 1 : 1 *(Optional)* |
-| Category → Product      | 1 : N              |
-| Product → ProductImage  | 1 : N              |
-| Product → StockMovement | 1 : N              |
-| Supplier → Purchase     | 1 : N              |
-| Purchase → PurchaseItem | 1 : N              |
-| Product → PurchaseItem  | 1 : N              |
-| Customer → Order        | 1 : N              |
-| Order → OrderItem       | 1 : N              |
-| Product → OrderItem     | 1 : N              |
-| Order → Payment         | 1 : N              |
-
----
-
-# Future Relationships
-
-```text
-MultiBranch
-      │
-      ▼
-Warehouse
-      │
-      ▼
-StockTransfer
-
-
-Order
-      │
-      ▼
-Invoice
-
-
-Notification
-      │
-      ▼
-User
-```
+Regenerate this overview when model ownership, cardinality or checkout/order lifecycle changes.

@@ -1,102 +1,81 @@
 # CommerceOS Documentation
 
-Welcome to the CommerceOS documentation repository. This repository serves as the central hub for all documentation related to the CommerceOS project.
+CommerceOS is a three-application commerce platform: customer storefront, staff operations dashboard and a centralized API.
 
-## Project Overview
+![CommerceOS storefront](screenshots/storefront/homepage.png)
 
-[Add a brief overview of the CommerceOS project here. What is its purpose? What problem does it solve?]
+## Project
 
-## Repository Structure
+| Application | Responsibility | Technology |
+|---|---|---|
+| Storefront | Customer discovery, shopping and account experience | Next.js, React, TypeScript |
+| Admin | Store operations, staff access and reporting | Next.js, React, TypeScript |
+| Backend | Commerce rules, persistence and integrations | NestJS, Prisma, PostgreSQL |
 
-```
-docs/
-├── architecture/
-│   ├── ADR.md
-│   ├── architecture-decisions.md
-│   ├── deployment-architecture.md
-│   └── infrastructure-architecture.md
-├── api/
-│   ├── api-design-principles.md
-│   └── authentication-and-authorization.md
-├── project-management/
-│   ├── business-requirements.md
-│   └── project-status.md
-├── data/
-│   ├── data-model.md
-│   └── data-flow.md
-├── frontend/
-│   ├── component-architecture.md
-│   └── UI-conventions.md
-├── backend/
-│   ├── module-architecture.md
-│   └── database-architecture.md
-├── team/
-│   └── contributor-guide.md
-├── setup/
-│   └── development-environment.md
-├── project-overview.md
-└── README.md
-```
+## Documentation
 
-- **`architecture/`**: Contains architecture decision records (ADRs), deployment, and infrastructure documentation.
-- **`api/`**: API design principles and authentication/authorization documentation.
-- **`project-management/`**: Business requirements and project status tracking.
-- **`data/`**: Data model and data flow documentation.
-- **`frontend/`**: Frontend component and UI conventions.
-- **`backend/`**: Backend module and database architecture.
-- **`team/`**: Developer and contributor guides.
-- **`setup/`**: Development environment setup instructions.
-- **`project-overview.md`**: High-level project summary and goals.
+### Product and project
+- [Project analysis](analysis/project-analysis.md) — purpose, scope, architecture and delivery model
+- [Feature catalogue](analysis/feature-analysis.md) — capabilities and implementation status
+- [Business analysis](analysis/business-analysis.md) — business model and operating workflows
+- [User and access analysis](analysis/user-analysis.md) — actors, authentication and authorization
+- [Portfolio case study](portfolio.md) — project presentation, screenshots and technical highlights
 
-## Getting Started
+### Engineering
+- [Technology stack](tech-stack.md)
+- [Architecture guide](guides/architecture.md)
+- [Project overview](guides/project-overview.md)
+- [API design](api/api-design.md)
+- [Database design](database/database-design.md)
+- [Entity relationships](database/erd.md)
+- [Folder structure](architecture/folder-structure.md)
+- [Module blueprint](architecture/module-blueprint.md)
+- [Payment strategy](architecture/payment-strategy.md)
+- [Gateway balances](architecture/payment-gateway-balances.md)
+- [AI throttling](architecture/ai-throttling.md)
+- [PDF generation](architecture/document-generation.md)
+- [Coding standards](architecture/coding-standards.md)
 
-### Prerequisites
+### Operations and governance
+- [User guide](guides/user-guide.md)
+- [Contributing guide](CONTRIBUTING.md)
+- [Deployment guide](deployment.md)
+- [Testing strategy](testing.md)
+- [Security policy](security.md)
+- [Credits and acknowledgements](CREDITS.md)
+- [License and usage](LICENSE.md)
 
-- [List any prerequisites for reading the documentation, e.g., basic technical knowledge]
+## Screenshots
 
-### Reading the Documentation
+### Customer storefront
 
-To understand the project, follow these recommended steps:
+| Home | Product catalogue | Product details |
+|---|---|---|
+| ![Storefront home](screenshots/storefront/homepage.png) | ![Product catalogue](screenshots/storefront/products.png) | ![Product details](screenshots/storefront/product-detail.png) |
 
-1.  Start with **`project-overview.md`** for a high-level understanding.
-2.  Review **`architecture/architecture-decisions.md`** to understand key architectural choices.
-3.  Examine the **`data/data-model.md`** to understand the data structure.
-4.  Read the relevant documentation for the specific area you're interested in (frontend, backend, API, etc.).
+| Categories | Cart | Order tracking |
+|---|---|---|
+| ![Categories](screenshots/storefront/categories.png) | ![Cart](screenshots/storefront/cart.png) | ![Order tracking](screenshots/storefront/track-order.png) |
 
-## Contributing
+### Admin dashboard
 
-We welcome contributions to this documentation! Whether it's updating existing information or adding new insights, your help is appreciated.
+| Dashboard | Orders | Products |
+|---|---|---|
+| ![Dashboard](screenshots/admin/dashboard.png) | ![Orders](screenshots/admin/orders.png) | ![Products](screenshots/admin/products.png) |
 
-### How to Contribute
+| Order details | AI settings | Messaging settings |
+|---|---|---|
+| ![Order details](screenshots/admin/order-details.png) | ![AI settings](screenshots/admin/settings-ai.png) | ![Messaging settings](screenshots/admin/settings-messaging.png) |
 
-1.  **Fork** the repository.
-2.  **Create** a new branch for your changes:
-    ```bash
-    git checkout -b feature/add-new-documentation
-    ```
-3.  **Edit** the documentation files as needed.
-4.  **Submit** a pull request with a clear description of your changes.
+## Related repository documents
 
-### Style Guide
+The workspace root also contains [PROJECT_ARCHITECTURE.md](../PROJECT_ARCHITECTURE.md), [CHECKOUT_ARCHITECTURE.md](../CHECKOUT_ARCHITECTURE.md), [ROADMAP_NEXT.md](../ROADMAP_NEXT.md) and [AGENTS.md](../AGENTS.md). These are engineering handoff documents and should be read alongside this reference when implementing changes.
 
-- Use Markdown for all documentation files.
-- Keep explanations concise but thorough.
-- Use code blocks for commands and code examples.
-- Reference other relevant documentation pages where appropriate.
+## Environments
 
-## Development
+- Storefront: https://commerceos-storefront.vercel.app/
+- Admin: https://commerceos-admins.vercel.app/
+- API: deployment-specific; use the configured Swagger endpoint when enabled.
 
-If you're working on the CommerceOS project, the **`setup/development-environment.md`** file contains detailed instructions for setting up your local development environment.
-
-## Contact
-
-For questions or discussions related to this documentation, please:
-
-- Open an issue in this repository
-- Or contact the project maintainers via [specify communication channel if applicable]
-
-## License
-
-[Specify the license under which this documentation is provided, e.g., MIT, Apache 2.0, or proprietary]
-
----
+**Primary maintainer:** Tarikul Islam  
+**Documentation review:** 4 December 2026

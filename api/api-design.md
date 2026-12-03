@@ -2,233 +2,94 @@
 
 ## Overview
 
-CommerceOS follows a **REST API** architecture.
+CommerceOS exposes a versioned REST API from the NestJS backend. Admin and Storefront consume the API. The backend is the authority for authentication, permissions, pricing, stock, checkout and order state.
 
-All API responses use a consistent response format.
+## Base path
 
----
+The bootstrap configures a global prefix and URI versioning. The current application configuration uses the route pattern:
 
-# Base URL
-
-| Environment | URL       |
-| ----------- | --------- |
-| Development | `/api/v1` |
-| Production  | `/api/v1` |
-
----
-
-# API Modules
-
-```text
+~~~text
 /api/v1
-│
-├── auth/
-├── users/
-├── roles/
-├── employees/
-├── settings/
-├── categories/
-├── products/
-├── customers/
-├── orders/
-├── reports/
-└── dashboard/
-```
+~~~
 
----
+The host is environment-specific. Swagger is mounted at /api/docs when enabled. Use the generated Swagger document as the authoritative endpoint/DTO reference; this guide describes API conventions and domains, not an exhaustive endpoint list.
 
-# Module Endpoints
+## API domains
 
-| Module     | Base Endpoint |
-| ---------- | ------------- |
-| Auth       | `/auth`       |
-| Users      | `/users`      |
-| Roles      | `/roles`      |
-| Employees  | `/employees`  |
-| Settings   | `/settings`   |
-| Categories | `/categories` |
-| Products   | `/products`   |
-| Customers  | `/customers`  |
-| Orders     | `/orders`     |
-| Reports    | `/reports`    |
-| Dashboard  | `/dashboard`  |
+| Domain | Purpose |
+|---|---|
+| Auth | Staff and customer registration/login/session/password flows |
+| Users / Permissions | Staff accounts, roles and permission grants |
+| Customers | Customer records and account operations |
+| Catalog | Products, images, options, variants, categories, brands and public store reads |
+| Size Guides | Product sizing reference data |
+| Carts / Wishlists | Customer shopping state and authorized Admin read views |
+| Checkouts | Customer checkout, Stripe webhook settlement and Admin abandoned-checkout operations |
+| Orders | Order lifecycle, details, cancellation and returns |
+| Payments | Transactions, refunds and gateway balance snapshots |
+| Inventory / Reservations | Stock read/adjustment and held inventory |
+| Purchases / Suppliers | Procurement and supplier records |
+| Discounts | Product promotions and coupon management |
+| Settings | Shipping and system configuration |
+| Banners / Announcements | Storefront content |
+| Messaging / Notifications | Email, WhatsApp strategy, message logs and notification inbox |
+| Documents | Generated invoice, packing, receipt and return PDFs |
+| Dashboard / Analytics | Operational metrics |
+| AI | Assistant and generation endpoints |
 
----
+## HTTP conventions
 
-# HTTP Methods
+| Method | Typical use |
+|---|---|
+| GET | Read a resource or collection |
+| POST | Create a resource or execute an action |
+| PATCH | Partially update a resource or transition state |
+| DELETE | Delete or soft-delete where defined |
 
-| Method | Purpose       |
-| ------ | ------------- |
-| GET    | Retrieve Data |
-| POST   | Create Data   |
-| PATCH  | Update Data   |
-| DELETE | Delete Data   |
+Actual method, DTO and response are defined by the relevant controller. Do not infer endpoint availability from this table.
 
----
+## Validation and errors
 
-# Response Structure
+The global Nest validation pipe uses whitelist, transform and forbidNonWhitelisted. Unknown request fields are rejected. DTOs and configuration schemas are the source of truth for validation.
 
-## Success Response
+| Code | Meaning |
+|---|---|
+| 200 | Successful read/update/action |
+| 201 | Resource created |
+| 400 | Invalid request |
+| 401 | Missing/invalid authentication |
+| 403 | Authenticated but not authorized |
+| 404 | Resource not found |
+| 409 | State or uniqueness conflict |
+| 422 | Domain validation, where explicitly used |
+| 429 | Rate limit exceeded |
+| 500 | Unexpected server error |
+| 503 | Required dependency unavailable |
 
-```json
-{
-  "success": true,
-  "message": "Operation completed successfully.",
-  "data": {},
-  "meta": {}
-}
-```
+The exact response envelope is defined by backend interceptors, exception filters and response DTOs. Inspect the current implementation rather than relying on old generic examples.
 
----
+## Authentication and authorization
 
-## Error Response
+- Staff and customer JWT authentication are separate.
+- Protected staff endpoints use staff JWT guards and permission checks.
+- Customer endpoints use customer identity and resource ownership checks.
+- Public catalog reads and public order tracking are intentional public surfaces.
+- Admin navigation visibility is not an authorization control.
 
-```json
-{
-  "success": false,
-  "message": "Validation failed.",
-  "errors": [
-    {
-      "field": "email",
-      "message": "Email is required."
-    }
-  ]
-}
-```
+Use the auth contract configured for the target environment. Never place access tokens, refresh tokens or provider credentials in URLs or public frontend environment variables.
 
----
+## Pagination, filtering and sorting
 
-# Authentication
+List endpoints define their own query DTOs. Common patterns include page/limit, search, status filters, date ranges and sort options, but parameter names and defaults are endpoint-specific. Consult Swagger and the relevant DTO.
 
-| Item           | Standard     |
-| -------------- | ------------ |
-| Authentication | JWT          |
-| Refresh Token  | ✅            |
-| Access Token   | Bearer Token |
-| Password Hash  | bcrypt       |
+## Webhooks and idempotency
 
----
+Payment webhook endpoints are inbound provider adapters. Stripe verifies signatures against the raw request body and normalizes events before checkout settlement. Event identifiers and transaction constraints protect against duplicate processing. Webhook handlers must not accept client-supplied payment status as proof of settlement.
 
-# Authorization
+## API documentation and change control
 
-| Role     | Access                 |
-| -------- | ---------------------- |
-| Owner    | Full Access            |
-| Admin    | Business Management    |
-| Manager  | Operational Management |
-| Employee | Limited Access         |
-
----
-
-# Query Parameters
-
-| Parameter   | Purpose          |
-| ----------- | ---------------- |
-| `page`      | Pagination       |
-| `limit`     | Items Per Page   |
-| `search`    | Search Keyword   |
-| `sortBy`    | Sort Field       |
-| `sortOrder` | `asc` / `desc`   |
-| `status`    | Filter by Status |
-
----
-
-# Standard Status Codes
-
-| Code | Meaning               |
-| ---- | --------------------- |
-| 200  | OK                    |
-| 201  | Created               |
-| 400  | Bad Request           |
-| 401  | Unauthorized          |
-| 403  | Forbidden             |
-| 404  | Not Found             |
-| 409  | Conflict              |
-| 422  | Validation Error      |
-| 500  | Internal Server Error |
-
----
-
-# Pagination Response
-
-```json
-{
-  "success": true,
-  "message": "Products retrieved successfully.",
-  "data": [],
-  "meta": {
-    "page": 1,
-    "limit": 10,
-    "total": 100,
-    "totalPages": 10
-  }
-}
-```
-
----
-
-# CRUD Pattern
-
-| Operation | Method | Example         |
-| --------- | ------ | --------------- |
-| List      | GET    | `/products`     |
-| Details   | GET    | `/products/:id` |
-| Create    | POST   | `/products`     |
-| Update    | PATCH  | `/products/:id` |
-| Delete    | DELETE | `/products/:id` |
-
----
-
-# File Upload
-
-| Item            | Standard            |
-| --------------- | ------------------- |
-| Upload Type     | Multipart/Form-Data |
-| Storage         | Cloudinary          |
-| Supported Files | Image               |
-| Max Size        | Configurable        |
-
----
-
-# API Principles
-
-| Principle           | Description                   |
-| ------------------- | ----------------------------- |
-| RESTful             | Follow REST conventions       |
-| Versioning          | `/api/v1`                     |
-| Stateless           | No server session             |
-| Consistent Response | Same response structure       |
-| Validation          | Validate every request        |
-| Security            | Authenticate protected routes |
-| Pagination          | Required for list endpoints   |
-| Filtering           | Query parameters              |
-| Searching           | Query parameters              |
-| Sorting             | Query parameters              |
-
----
-
-# Module Development Order
-
-```text
-Auth
-   ↓
-Role
-   ↓
-User
-   ↓
-Employee
-   ↓
-Settings
-   ↓
-Category
-   ↓
-Product
-   ↓
-Customer
-   ↓
-Order
-   ↓
-Dashboard
-   ↓
-Report
-```
+1. Update request/response DTOs and Swagger decorators with code changes.
+2. Verify authorization and ownership on each route.
+3. Add tests for success, validation, forbidden access and duplicate/retry behavior.
+4. Update this domain summary when a module or API boundary changes.
+5. Use runtime Swagger for exact endpoint paths and schemas.
