@@ -1,6 +1,6 @@
 # CommerceOS Documentation
 
-CommerceOS is a three-application commerce platform: customer storefront, staff operations dashboard and a centralized API.
+CommerceOS is a three-application commerce platform: customer storefront, staff operations dashboard and a centralized API. This documentation covers product workflows, implementation architecture, operational setup and engineering decisions.
 
 ![CommerceOS storefront](screenshots/storefront/homepage.png)
 
@@ -8,9 +8,9 @@ CommerceOS is a three-application commerce platform: customer storefront, staff 
 
 | Application | Responsibility | Technology |
 |---|---|---|
-| Storefront | Customer discovery, shopping and account experience | Next.js, React, TypeScript |
-| Admin | Store operations, staff access and reporting | Next.js, React, TypeScript |
-| Backend | Commerce rules, persistence and integrations | NestJS, Prisma, PostgreSQL |
+| Storefront | Customer discovery, shopping, account and AI assistant experience | Next.js, React, TypeScript |
+| Admin | Store operations, staff access, analytics, AI and messaging configuration | Next.js, React, TypeScript |
+| Backend | Commerce rules, authorization, persistence, AI orchestration and integrations | NestJS, Prisma, PostgreSQL |
 
 ## Documentation
 
@@ -25,6 +25,8 @@ CommerceOS is a three-application commerce platform: customer storefront, staff 
 - [Technology stack](tech-stack.md)
 - [Architecture guide](guides/architecture.md)
 - [Project overview](guides/project-overview.md)
+- [AI assistant architecture](architecture/ai-assistant.md)
+- [Messaging architecture](architecture/messaging-architecture.md)
 - [API design](api/api-design.md)
 - [Database design](database/database-design.md)
 - [Entity relationships](database/erd.md)

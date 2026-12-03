@@ -1,33 +1,32 @@
 # CommerceOS — Portfolio Case Study
 
-<sub>Full-stack ecommerce platform · Product engineering · Modular architecture</sub>
+<sub>Full-stack ecommerce platform · AI-assisted commerce · Operational automation</sub>
 
 ![CommerceOS storefront homepage](screenshots/storefront/homepage.png)
 
 ## Overview
 
-CommerceOS is an end-to-end ecommerce platform designed to connect the customer shopping experience with the operational tools a store team needs to run its business.
-
-It is delivered as three independent applications: a customer storefront, a staff Admin dashboard and a NestJS backend API. The backend owns the commerce lifecycle and provides a shared source of truth for both frontends.
+CommerceOS is an end-to-end ecommerce platform that connects the customer shopping experience with the operational systems required to run a retail business. It is delivered as three coordinated applications: a customer storefront, a staff Admin dashboard and a modular NestJS backend API. PostgreSQL is the transactional source of truth.
 
 **Project type:** Full-stack web application  
-**Architecture:** Multi-application, modular backend  
+**Architecture:** Three applications with a modular API
 **Business model:** One business per deployment  
 **Primary fit:** Product-based retail and ecommerce operations
+**My role:** Product design and full-stack engineering
 
 ## Product experience
 
 ### Customer storefront
 
-The storefront focuses on product discovery and customer self-service: browsing, categories, product details, cart, account access and order tracking.
+The storefront supports product discovery, categories, product details and variants, search, cart, wishlist, checkout, customer accounts and order tracking. Customers can also use an AI assistant for conversational store/product help and supported customer-scoped tasks.
 
 | Product catalogue | Product detail | Cart |
 |---|---|---|
 | ![Catalogue](screenshots/storefront/products.png) | ![Product detail](screenshots/storefront/product-detail.png) | ![Cart](screenshots/storefront/cart.png) |
 
-### Operations dashboard
+### Staff operations dashboard
 
-The Admin application gives staff a central workspace for managing products, orders, payments, customers, stock, suppliers, purchasing, communication and system configuration.
+The Admin application centralizes catalog, orders, checkout, payments, customers, returns, inventory, reservations, purchasing, suppliers, staff access, analytics, documents and configuration. It also includes an AI assistant for permission-aware operational context and configurable AI access.
 
 | Dashboard | Orders | Product management |
 |---|---|---|
@@ -35,25 +34,29 @@ The Admin application gives staff a central workspace for managing products, ord
 
 ## Selected engineering work
 
-### Transaction-safe checkout
+### Transaction-aware checkout and payment lifecycle
 
-Online checkout attempts are modeled separately from final orders. The platform reserves inventory and coupon usage, creates a hosted payment session, verifies provider webhooks and settles successful payment into an order using an idempotent transaction. COD follows its own immediate-order path.
+Online checkout attempts are modeled separately from final orders. Inventory and coupon usage are reserved during the payment attempt. The Stripe hosted-checkout adapter is isolated behind provider-neutral payment contracts; verified webhook processing settles successful payment through idempotent transactions. COD/manual checkout follows a separate path. Refund settlement is tied to the original payment, and stock restoration/order cancellation follows the completed refund lifecycle.
 
-### Payment architecture
+### Inventory and stock operations
 
-Payment orchestration uses provider-neutral contracts. The Stripe SDK is isolated in an infrastructure adapter. Refund settlement is linked to the original payment; an order is not cancelled and stock is not restored until all captured payments are fully refunded.
+Variant stock is managed through dedicated stock operations rather than incidental product edits. Checkout reservations hold stock while payment is pending and are consumed or released through the checkout lifecycle. Low-stock and stock-depletion events feed the notification system.
 
-### Inventory control
+### AI assistants in both customer and staff experiences
 
-Variant stock is managed through dedicated stock operations. Checkout reservations hold inventory during payment attempts and are consumed or released through the checkout lifecycle. Product editing is not allowed to silently change stock.
+The storefront and Admin each provide an AI chat experience backed by a shared server-side AI module. Provider adapters support OpenAI, Google Gemini, Anthropic Claude and Meta's OpenAI-compatible Model API, with streamed responses. A request-scoped tool registry exposes product/store discovery, customer-owned order/profile/cart operations and permission-gated staff dashboard context. Guest tools are read-only, customer tools are ownership-scoped and staff tools enforce backend permissions. Redis-backed throttling and scoped knowledge resolution add operational controls. This is a bounded assistant—not an unrestricted agent with arbitrary refund, order-status or stock mutation powers.
+
+### Event-driven email and WhatsApp notifications
+
+Commerce and account events can be routed to email, WhatsApp or staff-facing System notifications. Events include order lifecycle changes, payment outcomes, returns/refunds, account lifecycle, low-stock alerts, new orders and stock depletion. Email uses the configured SMTP transport and registered Handlebars templates. WhatsApp uses Meta WhatsApp Cloud API approved templates with explicit template-name, language and parameter mappings.
+
+### Durable asynchronous message delivery
+
+The Message database model acts as a durable outbox. Messages are validated and persisted before Redis/BullMQ dispatch. A poller enqueues due messages, workers dispatch through channel strategies, and MessageAttempt records provider references, attempt outcomes and errors. Transient errors use bounded exponential backoff. Persisted messages remain recoverable if Redis is temporarily unavailable. Provider acceptance should not be confused with confirmed recipient delivery.
 
 ### Staff access and auditability
 
-Staff and customer identities are separate. Backend permission guards protect staff operations. Activity logging attributes important mutations to the acting staff user.
-
-### Extensible platform services
-
-The backend includes Cloudinary media handling, Redis/BullMQ messaging infrastructure, email and WhatsApp strategies, AI provider strategies with request throttling, analytics and private PDF generation using Handlebars and Puppeteer.
+Customer and staff identities are separate. Backend permission guards protect staff operations, and activity logging attributes important mutations to the acting staff user. AI tool access follows the same server-side authorization boundaries.
 
 ## Technology
 
@@ -63,30 +66,40 @@ The backend includes Cloudinary media handling, Redis/BullMQ messaging infrastru
 | Admin | Next.js 16, React 19, Redux Toolkit, RTK Query |
 | Storefront | Next.js 16, React 19, TanStack Query, Zustand |
 | UI | Tailwind CSS 4, shadcn/ui |
-| Infrastructure | Docker Compose, Redis 7, BullMQ |
-| Integrations | Cloudinary, Stripe, Nodemailer, Puppeteer |
+| Infrastructure | Docker Compose, Redis, BullMQ |
+| AI | OpenAI, Google Gemini, Anthropic Claude, Meta provider adapters, Vercel AI SDK |
+| Messaging | SMTP email, Meta WhatsApp Cloud API, Handlebars templates |
+| Integrations | Cloudinary, Stripe, Puppeteer |
 
 ## Architecture at a glance
 
 ~~~mermaid
 flowchart TB
   Store[Customer Storefront] --> API[NestJS API]
-  Dashboard[Admin Dashboard] --> API
-  API --> Postgres[(PostgreSQL)]
+  Admin[Staff Admin] --> API
+  Store --> AI[Shared AI module]
+  Admin --> AI
+  AI --> Providers[LLM provider adapters]
+  API --> DB[(PostgreSQL)]
   API --> Redis[(Redis / BullMQ)]
   API --> Media[Cloudinary]
-  API --> Gateway[Stripe adapter]
-  API --> Mail[Email transport]
+  API --> Stripe[Stripe adapter]
+  API --> Events[Domain events]
+  Events --> Messaging[Messaging outbox and workers]
+  Messaging --> SMTP[SMTP email]
+  Messaging --> WhatsApp[Meta WhatsApp Cloud API]
+  Messaging --> System[Staff System notifications]
 ~~~
 
-## Current maturity and honest limitations
+## Honest implementation boundaries
 
-CommerceOS is an actively developed product, not a claim that every planned capability is production complete.
-
-- Stripe is the implemented hosted-checkout adapter; bKash, Nagad, Rocket and SSLCommerz are not currently supported as complete hosted-checkout integrations.
-- Purchase receiving needs a product-variant mapping design before it can safely increase stock.
-- Database migrations, permission seed state and DB-backed checkout acceptance tests must be verified per environment.
-- Feature-level build/test status can change; consult the current roadmap and run checks before release claims.
+- Stripe is the implemented hosted-checkout adapter. bKash, Nagad, Rocket and SSLCommerz are not complete hosted-checkout integrations.
+- WhatsApp delivery requires Meta Cloud API credentials and approved template configuration; it does not send arbitrary free-form messages.
+- SMTP is the active wired email transport. A provider implementation existing in source does not by itself mean it is the active transport.
+- System notifications are staff-facing; a customer in-app inbox is not currently supported.
+- SMS and Telegram are not active delivery channels.
+- AI capabilities are limited to registered tools and actor permissions; do not assume arbitrary administrative mutations.
+- Feature-level build/test and deployment status can change; run current checks before making release-readiness claims.
 
 ## Links
 
@@ -98,6 +111,4 @@ CommerceOS is an actively developed product, not a claim that every planned capa
 - [Documentation repository](https://github.com/Tarikul3639/commerceos-docs)
 - [Technical documentation](README.md)
 
-## Project credits
-
-See [CREDITS.md](CREDITS.md) for technology and third-party acknowledgements. See [LICENSE.md](LICENSE.md) for current usage and redistribution status.
+See [CREDITS.md](CREDITS.md) for third-party acknowledgements and [LICENSE.md](LICENSE.md) for current usage terms.
