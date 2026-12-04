@@ -12,7 +12,12 @@ The workspace supports a local Docker Compose stack with five services:
 | Admin | 4000 | 4000 |
 | Storefront | 3000 | 3000 |
 
-The frontend applications may also be deployed independently; the current public deployments use Vercel. Backend hosting and production database/Redis locations are environment-specific.
+The frontend applications may also be deployed independently; the current public deployments use Vercel:
+
+- Storefront: https://commerceos-storefront.vercel.app/
+- Admin: https://commerceos-admin-beryl.vercel.app/
+
+The Backend hosting and production database/Redis locations are environment-specific. The URLs above are documentation references, not a live availability check.
 
 ## Local startup
 
@@ -38,8 +43,8 @@ At minimum, deployment configuration must provide:
 - JWT/authentication and password hashing configuration.
 - Cloudinary credentials.
 - Email transport credentials and sender configuration.
-- Stripe API and webhook secrets when Stripe checkout is enabled.
-- AI provider credentials when AI features are enabled.
+- Stripe API and webhook secrets when Stripe checkout/refunds are enabled.
+- AI provider credentials for the selected provider when AI features are enabled.
 - WhatsApp/Meta credentials and webhook verification configuration when WhatsApp is enabled.
 
 Use the actual environment validation schema and each app's environment example as the source of truth. Never expose private values through NEXT_PUBLIC variables.
