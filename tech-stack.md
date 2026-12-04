@@ -25,10 +25,10 @@ Versions below are based on application package manifests and current source con
 |---|---|
 | PostgreSQL adapter for Prisma | Database connectivity |
 | Redis 7 / ioredis | Shared counters and queue infrastructure |
-| BullMQ / Nest BullMQ | Background message processing |
+| BullMQ / Nest BullMQ | Durable asynchronous messaging and background processing |
 | Passport / JWT / bcrypt | Authentication and password hashing |
 | Cloudinary SDK | Media storage and delivery |
-| Stripe SDK | Implemented hosted-checkout/refund/balance adapter |
+| Stripe SDK | Implemented hosted-checkout, refund and balance adapter |
 | Nodemailer / Nest Mailer | Email transport |
 | Handlebars | Email and PDF HTML templates |
 | Puppeteer | PDF rendering through Chromium |
@@ -46,6 +46,18 @@ Versions below are based on application package manifests and current source con
 ## Package management
 
 The root workspace coordinates submodules and does not define one root application package manifest. Admin, backend and Storefront each contain their own package.json and lockfile. Follow the scripts and package manager used by the affected application.
+
+## AI and messaging
+
+| Technology | Responsibility |
+|---|---|
+| Vercel AI SDK | Streaming chat and structured generation across configured AI providers |
+| OpenAI, Google, Anthropic, Meta adapters | Server-side AI provider integrations; model availability depends on credentials/configuration |
+| SMTP / Nodemailer | Email delivery |
+| Meta WhatsApp Cloud API | Approved-template WhatsApp delivery |
+| Handlebars | Email and PDF templates |
+
+The messaging module also has a staff-facing System notification strategy. SMS and Telegram are not currently registered delivery strategies.
 
 ## Not confirmed as delivered integrations
 
