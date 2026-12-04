@@ -76,7 +76,7 @@ The workspace root also contains [PROJECT_ARCHITECTURE.md](../PROJECT_ARCHITECTU
 ## Environments
 
 - Storefront: https://commerceos-storefront.vercel.app/
-- Admin: https://commerceos-admins.vercel.app/
+- Admin: https://commerceos-admin-beryl.vercel.app/
 - API: deployment-specific; use the configured Swagger endpoint when enabled.
 
 **Primary maintainer:** Tarikul Islam  
