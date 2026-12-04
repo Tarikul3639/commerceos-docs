@@ -6,13 +6,14 @@ CommerceOS provides AI-assisted experiences in both the customer storefront and 
 
 ## Provider layer
 
-Provider adapters are selected through persisted AI settings. The implemented adapters cover OpenAI, Google Gemini, Anthropic Claude and Meta's OpenAI-compatible Model API. The streaming chat service uses the Vercel AI SDK to stream assistant responses to the clients. Credentials are configured on the server and must never be exposed to browser bundles.
+Provider adapters are registered through the `AI_PROVIDER_ADAPTERS` token and selected through the provider registry/factory and persisted AI settings. The implemented adapters cover OpenAI, Google Gemini, Anthropic Claude and Meta's OpenAI-compatible Model API. The streaming chat service uses the Vercel AI SDK to stream assistant responses to the clients. Credentials are configured on the server and must never be exposed to browser bundles.
 
 Relevant implementation:
-- `backend/src/modules/ai/providers/ai-provider.factory.ts`
-- `backend/src/modules/ai/providers/implementations/`
+- `backend/src/modules/ai/strategies/ai-provider.factory.ts`
+- `backend/src/modules/ai/strategies/ai-provider.registry.ts`
 - `backend/src/modules/ai/services/stream-chat.service.ts`
-- `backend/src/modules/ai/controllers/ai-settings.controller.ts`
+- `backend/src/infrastructure/ai/providers/{openai,google,anthropic,meta}/`
+- `backend/src/modules/ai/controllers/`
 
 ## Client experiences
 
@@ -38,7 +39,8 @@ Tool availability depends on the actor. Guest tools are public and read-only. Au
 The AI authorization service and backend guards are authoritative. Hiding a tool in a client is not a security boundary.
 
 Relevant implementation:
-- `backend/src/modules/ai/tools/registry/ai-tool.factory.ts`
+- `backend/src/modules/ai/tools/registry/ai-tool.registry.ts`
+- `backend/src/modules/ai/tools/registry/ai-tool.factory.ts` (where present in the checked-out revision)
 - `backend/src/modules/ai/tools/`
 - `backend/src/modules/ai/security/ai-authorization.service.ts`
 - `backend/src/modules/ai/knowledge/services/ai-knowledge-resolver.service.ts`
@@ -59,3 +61,8 @@ The current tool set is not an unrestricted operations agent: do not describe it
 6. Verify provider errors, throttling and stream interruption behavior.
 
 Provider availability, model names and credential requirements depend on the configured provider. Never commit secrets.
+
+
+## Source layout verification (4 December 2026)
+
+The current backend source tree places provider-neutral AI contracts, registry/factory, application services, controllers, tool policies and tool registry under `src/modules/ai/`. Concrete provider adapters are under `src/infrastructure/ai/providers/` (OpenAI, Google, Anthropic and Meta). Do not use older `src/modules/ai/providers/implementations/` paths from historical notes. The current module exposes streaming chat and generation endpoints; availability of a specific model still depends on server-side credentials and persisted configuration.
