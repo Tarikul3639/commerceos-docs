@@ -24,9 +24,9 @@ The host is environment-specific. Swagger is mounted at /api/docs when enabled. 
 | Catalog | Products, images, options, variants, categories, brands and public store reads |
 | Size Guides | Product sizing reference data |
 | Carts / Wishlists | Customer shopping state and authorized Admin read views |
-| Checkouts | Customer checkout, Stripe webhook settlement and Admin abandoned-checkout operations |
+| Checkouts | Customer checkout, shipping/coupon calculation and Stripe webhook settlement; Admin abandoned-checkout operations |
 | Orders | Order lifecycle, details, cancellation and returns |
-| Payments | Transactions, refunds and gateway balance snapshots |
+| Payments | Transactions, Stripe refund submission/reconciliation and gateway balance snapshots |
 | Inventory / Reservations | Stock read/adjustment and held inventory |
 | Purchases / Suppliers | Procurement and supplier records |
 | Discounts | Product promotions and coupon management |
@@ -35,7 +35,7 @@ The host is environment-specific. Swagger is mounted at /api/docs when enabled. 
 | Messaging / Notifications | Email, WhatsApp strategy, message logs and notification inbox |
 | Documents | Generated invoice, packing, receipt and return PDFs |
 | Dashboard / Analytics | Operational metrics |
-| AI | Assistant and generation endpoints |
+| AI | Public/customer/staff assistant, streaming chat and generation endpoints; tool access is actor/permission scoped |
 
 ## HTTP conventions
 
@@ -84,7 +84,7 @@ List endpoints define their own query DTOs. Common patterns include page/limit, 
 
 ## Webhooks and idempotency
 
-Payment webhook endpoints are inbound provider adapters. Stripe verifies signatures against the raw request body and normalizes events before checkout settlement. Event identifiers and transaction constraints protect against duplicate processing. Webhook handlers must not accept client-supplied payment status as proof of settlement.
+Payment webhook endpoints are inbound provider adapters. Stripe verifies signatures against the raw request body and normalizes events before checkout settlement and refund reconciliation. Checkout settlement and refund status transitions are idempotent; provider event identifiers and transaction constraints protect against duplicate processing. Webhook handlers must not accept client-supplied payment status as proof of settlement.
 
 ## API documentation and change control
 
