@@ -104,7 +104,7 @@ flowchart TB
 ## Links
 
 - [Live storefront](https://commerceos-storefront.vercel.app/)
-- [Live Admin](https://commerceos-admin-beryl.vercel.app/)
+- [Live Admin](https://commerceos-admins.vercel.app/)
 - [Admin repository](https://github.com/Tarikul3639/commerceos-admin)
 - [Backend repository](https://github.com/Tarikul3639/commerceos-backend)
 - [Storefront repository](https://github.com/Tarikul3639/commerceos-storefront)
