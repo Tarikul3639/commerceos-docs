@@ -36,7 +36,7 @@ The Admin application centralizes catalog, orders, checkout, payments, customers
 
 ### Transaction-aware checkout and payment lifecycle
 
-Online checkout attempts are modeled separately from final orders. Inventory and coupon usage are reserved during the payment attempt. The Stripe hosted-checkout adapter is isolated behind provider-neutral payment contracts; verified webhook processing settles successful payment through idempotent transactions. COD/manual checkout follows a separate path. Refund settlement is tied to the original payment, and stock restoration/order cancellation follows the completed refund lifecycle.
+Online checkout attempts are modeled separately from final orders. Inventory and coupon usage are reserved during the payment attempt. The Stripe hosted-checkout adapter is isolated behind provider-neutral payment contracts; verified webhook processing settles successful payment through idempotent transactions. COD/manual checkout follows a separate path. Coupon eligibility and usage limits are enforced through atomic usage reservations that are consumed on successful order creation or released when checkout is cancelled/expires. Stripe refunds are submitted through the payment adapter and asynchronous outcomes are reconciled; order cancellation and stock restoration follow full refund settlement.
 
 ### Inventory and stock operations
 
@@ -44,7 +44,7 @@ Variant stock is managed through dedicated stock operations rather than incident
 
 ### AI assistants in both customer and staff experiences
 
-The storefront and Admin each provide an AI chat experience backed by a shared server-side AI module. Provider adapters support OpenAI, Google Gemini, Anthropic Claude and Meta's OpenAI-compatible Model API, with streamed responses. A request-scoped tool registry exposes product/store discovery, customer-owned order/profile/cart operations and permission-gated staff dashboard context. Guest tools are read-only, customer tools are ownership-scoped and staff tools enforce backend permissions. Redis-backed throttling and scoped knowledge resolution add operational controls. This is a bounded assistant—not an unrestricted agent with arbitrary refund, order-status or stock mutation powers.
+The storefront and Admin each provide an AI chat experience backed by a shared server-side AI module. Provider adapters support OpenAI, Google Gemini, Anthropic Claude and Meta's OpenAI-compatible Model API, with streamed responses. Provider-neutral AI orchestration lives in `backend/src/modules/ai`; concrete adapters live in `backend/src/infrastructure/ai/providers/`. A request-scoped tool registry exposes product/store discovery, customer-owned order/profile/cart operations and permission-gated staff dashboard context. Guest tools are read-only, customer tools are ownership-scoped and staff tools enforce backend permissions. Redis-backed throttling and scoped knowledge resolution add operational controls. This is a bounded assistant—not an unrestricted agent with arbitrary refund, order-status or stock mutation powers.
 
 ### Event-driven email and WhatsApp notifications
 
@@ -104,7 +104,7 @@ flowchart TB
 ## Links
 
 - [Live storefront](https://commerceos-storefront.vercel.app/)
-- [Live Admin](https://commerceos-admins.vercel.app/)
+- [Live Admin](https://commerceos-admin-beryl.vercel.app/)
 - [Admin repository](https://github.com/Tarikul3639/commerceos-admin)
 - [Backend repository](https://github.com/Tarikul3639/commerceos-backend)
 - [Storefront repository](https://github.com/Tarikul3639/commerceos-storefront)
