@@ -15,7 +15,7 @@ The workspace supports a local Docker Compose stack with five services:
 The frontend applications may also be deployed independently; the current public deployments use Vercel:
 
 - Storefront: https://commerceos-storefront.vercel.app/
-- Admin: https://commerceos-admin-beryl.vercel.app/
+- Admin: https://commerceos-admins.vercel.app/
 
 The Backend hosting and production database/Redis locations are environment-specific. The URLs above are documentation references, not a live availability check.
 
