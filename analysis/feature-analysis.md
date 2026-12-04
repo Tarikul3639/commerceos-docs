@@ -60,14 +60,14 @@ This catalogue describes the product surface visible in the current source tree 
 | Cart and wishlist | Implemented | Customer-owned APIs; Admin cart view is read-only |
 | Online checkout | Implemented with release gates | Stripe session/webhook lifecycle; verify migration and DB-backed smoke tests |
 | Cash on Delivery | Implemented path | COD order is created immediately with pending order/payment state |
-| Stripe refunds | Implemented workflow | Refund settlement must be verified before order cancellation and stock restoration |
+| Stripe refunds | Implemented workflow | Staff refund requests submit through Stripe and reconcile provider status; order cancellation/stock restoration waits for full captured-payment refunds |
 | Other online gateways | Not implemented | Do not claim bKash, Nagad, Rocket or SSLCommerz hosted checkout support |
 | Stock reservation | Implemented | Checkout reserves and releases inventory through dedicated lifecycle |
 | Order returns | Implemented lifecycle | Refund execution is separate/deferred |
-| Coupon configuration | Implemented | Reservation/consumption exists in checkout flow; verify DB migration and acceptance tests |
+| Coupon configuration and checkout redemption | Implemented in source | Eligibility, atomic usage-capacity reservation, consume-on-order and release-on-cancel/expiry are handled by checkout services; verify target DB migrations and acceptance tests |
 | Purchase receiving | Blocked | PurchaseItem points to Product, not ProductVariant; safe variant stock receipt is unresolved |
 | Purchase returns | Partial / constrained | Depends on a received purchase; normal receive path is blocked |
-| Shipping rates | Implemented in code | DB-backed smoke verification and migration status must be confirmed |
+| Shipping rates | Implemented in code | Checkout calculates destination-zone fees and applies the configured free-shipping threshold; verify DB-backed behavior and migration status |
 | Gateway balances | Partial | Stripe adapter; manual refresh snapshots, no scheduled sync |
 | Email | Implemented | Delivery logging and templates; retry depends on retained safe replay payload |
 | WhatsApp | Strategy present | Live operation depends on Meta credentials, webhook and approved templates/configuration |
