@@ -12,6 +12,9 @@ flowchart LR
   API --> Redis[(Redis / BullMQ)]
   API --> Media[Cloudinary]
   API --> Payment[Stripe Adapter]
+  API --> AI[AI provider adapters]
+  API --> Messaging[SMTP / WhatsApp / System]
+  API --> Documents[Puppeteer PDF generation]
 ```
 
 ## Responsibilities
@@ -22,7 +25,10 @@ flowchart LR
 - **PostgreSQL:** primary relational persistence through Prisma.
 - **Redis/BullMQ:** asynchronous processing infrastructure.
 - **Cloudinary:** media storage and delivery.
-- **Stripe adapter:** provider-specific payment session, webhook and refund integration.
+- **Stripe adapter:** provider-specific hosted checkout, verified webhook settlement, refund and balance integration.
+- **AI module:** shared provider orchestration, streaming, registered tools and actor-aware authorization for Admin and Storefront.
+- **Messaging:** durable outbox and Redis/BullMQ dispatch to SMTP email, Meta WhatsApp and staff-facing System notifications.
+- **Documents:** private PDF generation using Puppeteer and Handlebars.
 
 ## Authentication and authorization
 
