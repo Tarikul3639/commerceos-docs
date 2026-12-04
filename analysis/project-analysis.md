@@ -69,12 +69,12 @@ Feature presence must not be confused with end-to-end production readiness.
 |---|---|
 | Catalog and Admin operations | Broad implementation across products, variants, categories, brands, customers and staff workflows |
 | Checkout | Dedicated lifecycle with Stripe hosted sessions, webhook settlement, reservations and reconciliation; database-backed acceptance checks remain a release gate |
-| Payments | Provider-neutral application boundary; Stripe is the implemented hosted-checkout adapter |
+| Payments | Provider-neutral application boundary; Stripe is the implemented hosted-checkout, automatic refund and balance adapter |
 | Other online gateways | Not operational merely because provider enum/configuration names exist |
 | Inventory | Variant-level stock adjustment and checkout reservation; purchasing receipt is blocked by product-level purchase-item mapping |
-| Discounts | Coupon management plus checkout reservation/consumption workflow; verify migrations and database-backed limits |
+| Discounts | Coupon management plus checkout eligibility and atomic usage reservation/consumption/release; verify migrations and database-backed limits |
 | Messaging | Email, system notifications and WhatsApp strategy; live delivery depends on provider credentials, webhook and template configuration |
-| Storefront | Customer routes/features exist in the app; confirm current build and route-level completion before release claims |
+| Storefront | Customer discovery, shopping, account, order, return, tracking and AI-assistant feature areas exist; confirm current build and route-level completion before release claims |
 | Security and tests | Guard coverage and focused tests have evolved; full role-by-role and production-like integration verification remains necessary |
 
 See the workspace root [development roadmap](../../ROADMAP_NEXT.md) and [architecture audit](../../PROJECT_ARCHITECTURE.md) for task-level status.
