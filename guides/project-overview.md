@@ -61,7 +61,7 @@ Docker Compose defines PostgreSQL, Redis, backend, Admin and storefront services
 ## Live applications
 
 - Storefront: https://commerceos-storefront.vercel.app/
-- Admin: https://commerceos-admin-beryl.vercel.app/
+- Admin: https://commerceos-admins.vercel.app/
 
 ## Documentation map
 
